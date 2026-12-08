@@ -78,7 +78,7 @@ DocuMind is a **production-ready RAG (Retrieval-Augmented Generation)** applicat
 
 ---
 
-## Why RAG? (For Recruiters)
+## Why RAG?
 
 Standard LLMs hallucinate — they generate plausible-sounding but incorrect answers when they don't know something. RAG fixes this by:
 
