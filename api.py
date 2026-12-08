@@ -6,7 +6,7 @@ from fastapi import FastAPI, UploadFile, File, HTTPException, Form
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-from rag_pipeline import build_vectorstore, RAGPipeline
+from rag_pipeline import build_vectorstore, RAGPipeline, DEFAULT_LLM_MODEL
 
 app = FastAPI(
     title="RAG Document Q&A API",
@@ -29,6 +29,7 @@ class QueryRequest(BaseModel):
     session_id: str
     question: str
     hf_token: str = ""
+    model_id: str | None = None
 
 
 class QueryResponse(BaseModel):
@@ -46,7 +47,7 @@ def health():
 async def upload_document(
     file: UploadFile = File(...),
     hf_token: str = Form(""),
-    model_id: str = Form("mistralai/Mistral-7B-Instruct-v0.2"),
+    model_id: str = Form(DEFAULT_LLM_MODEL),
 ):
     token = hf_token or os.getenv("HUGGINGFACEHUB_API_TOKEN", "")
     if not token:
@@ -85,7 +86,7 @@ def query_document(req: QueryRequest):
     if not req.question.strip():
         raise HTTPException(status_code=400, detail="Question cannot be empty.")
     try:
-        result = pipeline.query(req.question)
+        result = pipeline.query(req.question, req.model_id)
         return QueryResponse(**result)
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

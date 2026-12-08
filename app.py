@@ -31,12 +31,16 @@ with st.sidebar:
     model_id = st.selectbox(
         "🤖 LLM Model",
         options=[
-            "Qwen/Qwen2.5-7B-Instruct",
-            "mistralai/Mistral-7B-Instruct-v0.3",
-            "mistralai/Mistral-7B-Instruct-v0.2",
-            "HuggingFaceH4/zephyr-7b-beta",
+            "openai/gpt-oss-20b",
+            "openai/gpt-oss-120b",
+            "meta-llama/Llama-3.1-8B-Instruct",
+            "meta-llama/Llama-3.3-70B-Instruct",
+            "google/gemma-3-27b-it",
         ],
-        help="Inference runs on HuggingFace Serverless API (free tier).",
+        help=(
+            "Inference runs via HuggingFace Inference Providers. "
+            "Llama and Gemma models are gated: accept their license on the model page first."
+        ),
     )
 
     st.divider()
@@ -155,6 +159,7 @@ if prompt := st.chat_input(placeholder, disabled=not st.session_state.session_id
                     json={
                         "session_id": st.session_state.session_id,
                         "question": prompt,
+                        "model_id": model_id,
                     },
                     timeout=90,
                 )

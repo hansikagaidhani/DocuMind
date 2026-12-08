@@ -28,7 +28,7 @@ DocuMind is a **production-ready RAG (Retrieval-Augmented Generation)** applicat
 - Upload PDF, TXT, or Markdown files
 - Semantic search over document chunks using FAISS vector store
 - Answers cite the exact pages and context chunks retrieved
-- Supports multiple LLM models via HuggingFace Serverless Inference API
+- Supports multiple LLM models via HuggingFace Inference Providers
 - Session-based — supports multiple users simultaneously
 
 ---
@@ -40,7 +40,7 @@ DocuMind is a **production-ready RAG (Retrieval-Augmented Generation)** applicat
 | Embeddings | `sentence-transformers/all-MiniLM-L6-v2` | Convert text chunks to dense vectors |
 | Vector Store | FAISS (Facebook AI Similarity Search) | Fast nearest-neighbour retrieval |
 | Orchestration | LangChain + LCEL | Document loading, chunking, pipeline |
-| LLM | HuggingFace Serverless Inference API | Answer generation (Qwen, Mistral, Zephyr) |
+| LLM | HuggingFace Inference Providers | Answer generation (gpt-oss, Llama, Gemma) |
 | Backend | FastAPI + Uvicorn | REST API with session management |
 | Frontend | Streamlit | Interactive chat UI |
 | Deployment | HuggingFace Spaces (Docker) | Cloud hosting |
