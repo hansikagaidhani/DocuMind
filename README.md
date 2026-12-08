@@ -28,7 +28,7 @@ DocuMind is a **production-ready RAG (Retrieval-Augmented Generation)** applicat
 - Upload PDF, TXT, or Markdown files
 - Semantic search over document chunks using FAISS vector store
 - Answers cite the exact pages and context chunks retrieved
-- Supports multiple LLM models via HuggingFace Inference Providers
+- Supports multiple LLM models via Groq (free tier)
 - Session-based — supports multiple users simultaneously
 
 ---
@@ -40,7 +40,7 @@ DocuMind is a **production-ready RAG (Retrieval-Augmented Generation)** applicat
 | Embeddings | `sentence-transformers/all-MiniLM-L6-v2` | Convert text chunks to dense vectors |
 | Vector Store | FAISS (Facebook AI Similarity Search) | Fast nearest-neighbour retrieval |
 | Orchestration | LangChain + LCEL | Document loading, chunking, pipeline |
-| LLM | HuggingFace Inference Providers | Answer generation (gpt-oss, Llama, Gemma) |
+| LLM | Groq API | Answer generation (gpt-oss-20b, gpt-oss-120b) |
 | Backend | FastAPI + Uvicorn | REST API with session management |
 | Frontend | Streamlit | Interactive chat UI |
 | Deployment | HuggingFace Spaces (Docker) | Cloud hosting |
@@ -70,7 +70,7 @@ DocuMind is a **production-ready RAG (Retrieval-Augmented Generation)** applicat
 │                    ↓                             │
 │  Retrieved Chunks + Question → LLM Prompt        │
 │                    ↓                             │
-│       HuggingFace Inference API (LLM)            │
+│                  Groq API (LLM)                  │
 │                    ↓                             │
 │         Grounded Answer + Page Citations         │
 └─────────────────────────────────────────────────┘
@@ -102,9 +102,9 @@ cd DocuMind
 # Install dependencies
 pip install -r requirements.txt
 
-# Set your HuggingFace token
+# Set your Groq API key
 cp .env.example .env
-# Edit .env and add your HUGGINGFACEHUB_API_TOKEN
+# Edit .env and add your GROQ_API_KEY (free at console.groq.com/keys)
 
 # Terminal 1 — start the backend
 uvicorn api:app --reload --port 8000
@@ -152,4 +152,4 @@ Try it live on HuggingFace Spaces — no setup required:
 
 **[huggingface.co/spaces/HansikaG/documind](https://huggingface.co/spaces/HansikaG/documind)**
 
-> Bring your own HuggingFace API token (free at huggingface.co/settings/tokens) or the Space uses its own if configured.
+> Bring your own Groq API key (free at console.groq.com/keys) or the Space uses its own if configured.

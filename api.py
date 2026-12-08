@@ -28,7 +28,6 @@ _sessions: dict[str, RAGPipeline] = {}
 class QueryRequest(BaseModel):
     session_id: str
     question: str
-    hf_token: str = ""
     model_id: str | None = None
 
 
@@ -46,12 +45,12 @@ def health():
 @app.post("/upload")
 async def upload_document(
     file: UploadFile = File(...),
-    hf_token: str = Form(""),
+    api_key: str = Form(""),
     model_id: str = Form(DEFAULT_LLM_MODEL),
 ):
-    token = hf_token or os.getenv("HUGGINGFACEHUB_API_TOKEN", "")
+    token = api_key or os.getenv("GROQ_API_KEY", "")
     if not token:
-        raise HTTPException(status_code=400, detail="HuggingFace API token is required.")
+        raise HTTPException(status_code=400, detail="Groq API key is required.")
 
     allowed = {".pdf", ".txt", ".md"}
     suffix = os.path.splitext(file.filename or "")[1].lower()

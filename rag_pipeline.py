@@ -5,11 +5,10 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_community.document_loaders import PyPDFLoader, TextLoader
 from langchain_community.vectorstores import FAISS
 from langchain_huggingface import HuggingFaceEmbeddings
-from huggingface_hub import InferenceClient
+from groq import Groq
 
 EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
-# Models must be served by a HuggingFace Inference Provider; older models such as
-# Mistral-7B / Zephyr / Qwen2.5-7B are no longer deployed on any provider.
+# Answer generation runs on Groq's free tier (https://console.groq.com/docs/models).
 DEFAULT_LLM_MODEL = "openai/gpt-oss-20b"
 
 SYSTEM_PROMPT = (
@@ -49,10 +48,10 @@ def build_vectorstore(file_path: str) -> tuple:
 
 
 class RAGPipeline:
-    def __init__(self, vectorstore: FAISS, hf_token: str, model_id: str = DEFAULT_LLM_MODEL):
+    def __init__(self, vectorstore: FAISS, api_key: str, model_id: str = DEFAULT_LLM_MODEL):
         self.retriever = vectorstore.as_retriever(search_kwargs={"k": 4})
         self.model_id = model_id
-        self.client = InferenceClient(provider="auto", token=hf_token)
+        self.client = Groq(api_key=api_key)
 
     def query(self, question: str, model_id: str | None = None) -> dict:
         model = model_id or self.model_id
@@ -64,21 +63,12 @@ class RAGPipeline:
             {"role": "user", "content": question},
         ]
 
-        try:
-            response = self.client.chat_completion(
-                model=model,
-                messages=messages,
-                max_tokens=1024,
-                temperature=0.1,
-            )
-        except Exception as e:
-            if "model_not_supported" in str(e) or "not supported by any provider" in str(e):
-                raise RuntimeError(
-                    f"Model '{model}' is not available on any Inference Provider enabled "
-                    "for your HuggingFace account. Pick another model, or enable more "
-                    "providers at https://huggingface.co/settings/inference-providers"
-                ) from e
-            raise
+        response = self.client.chat.completions.create(
+            model=model,
+            messages=messages,
+            max_tokens=1024,
+            temperature=0.1,
+        )
         answer = (response.choices[0].message.content or "").strip()
 
         page_refs = sorted(

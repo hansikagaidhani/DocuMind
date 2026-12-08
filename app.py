@@ -14,18 +14,18 @@ st.set_page_config(
 # ── Sidebar ────────────────────────────────────────────────────────────────────
 with st.sidebar:
     st.title("🧠 DocuMind")
-    st.caption("Powered by LangChain · FAISS · HuggingFace")
+    st.caption("Powered by LangChain · FAISS · Groq")
     st.divider()
 
-    _env_token = os.getenv("HUGGINGFACEHUB_API_TOKEN", "")
-    if _env_token:
-        hf_token = _env_token
-        st.success("🔑 API Token configured", icon="✅")
+    _env_key = os.getenv("GROQ_API_KEY", "")
+    if _env_key:
+        api_key = _env_key
+        st.success("🔑 API Key configured", icon="✅")
     else:
-        hf_token = st.text_input(
-            "🔑 HuggingFace API Token",
+        api_key = st.text_input(
+            "🔑 Groq API Key",
             type="password",
-            help="Get a free token at huggingface.co/settings/tokens",
+            help="Get a free key at console.groq.com/keys",
         )
 
     model_id = st.selectbox(
@@ -33,14 +33,8 @@ with st.sidebar:
         options=[
             "openai/gpt-oss-20b",
             "openai/gpt-oss-120b",
-            "meta-llama/Llama-3.1-8B-Instruct",
-            "meta-llama/Llama-3.3-70B-Instruct",
-            "google/gemma-3-27b-it",
         ],
-        help=(
-            "Inference runs via HuggingFace Inference Providers. "
-            "Llama and Gemma models are gated: accept their license on the model page first."
-        ),
+        help="Answers are generated on Groq's free tier.",
     )
 
     st.divider()
@@ -90,15 +84,15 @@ with st.container(border=True):
         )
 
     if process_clicked and uploaded_file:
-        if not hf_token:
-            st.warning("Enter your HuggingFace API Token in the sidebar first.")
+        if not api_key:
+            st.warning("Enter your Groq API Key in the sidebar first.")
         else:
             with st.spinner("Chunking · Embedding · Indexing…"):
                 try:
                     resp = requests.post(
                         f"{API_URL}/upload",
                         files={"file": (uploaded_file.name, uploaded_file.getvalue(), "application/octet-stream")},
-                        data={"hf_token": hf_token, "model_id": model_id},
+                        data={"api_key": api_key, "model_id": model_id},
                         timeout=180,
                     )
                     if resp.status_code == 200:
